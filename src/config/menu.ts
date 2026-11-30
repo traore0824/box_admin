@@ -33,6 +33,23 @@ export const menuItems: MenuItem[] = [
     icon: 'fas fa-minus-circle'
   },
   {
+    path: '/financial-reports',
+    name: 'Rapports financiers',
+    icon: 'fas fa-chart-line',
+    staffOnly: true // Soldes / déficit : staff uniquement
+  },
+  {
+    path: '/analytics',
+    name: 'Google Analytics',
+    icon: 'fas fa-chart-pie',
+    staffOnly: true
+  },
+  {
+    path: '/auth-logs',
+    name: "Journal d'authentification",
+    icon: 'fas fa-fingerprint'
+  },
+  {
     path: '/commissions',
     name: 'Commissions',
     icon: 'fas fa-money-bill-wave',
@@ -129,6 +146,12 @@ export const menuItems: MenuItem[] = [
     path: '/points-config',
     name: 'Pièces BOX',
     icon: 'fas fa-star',
+    staffOnly: true
+  },
+  {
+    path: '/countries',
+    name: 'Pays',
+    icon: 'fas fa-globe-africa',
     staffOnly: true
   },
   {

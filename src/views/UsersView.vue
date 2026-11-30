@@ -87,6 +87,9 @@
                 Téléphone
               </th>
               <th class="px-2 sm:px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Pays
+              </th>
+              <th class="px-2 sm:px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Date de création
               </th>
               <th class="px-2 sm:px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -142,6 +145,15 @@
               </td>
               <td class="px-2 sm:px-4 md:px-6 py-3 sm:py-4 text-xs sm:text-sm">
                 {{ user.phone }}
+              </td>
+              <td class="px-2 sm:px-4 md:px-6 py-3 sm:py-4 text-xs sm:text-sm">
+                <span
+                  v-if="user.country_name || user.country_code"
+                  class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 text-xs font-medium"
+                >
+                  {{ user.country_name || user.country_code }}
+                </span>
+                <span v-else class="text-gray-400">—</span>
               </td>
               <td class="px-2 sm:px-4 md:px-6 py-3 sm:py-4 text-xs sm:text-sm">
                 {{ new Date(user.created_at).toLocaleDateString() }}

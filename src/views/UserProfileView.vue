@@ -38,6 +38,13 @@
             <p class="text-gray-600 mb-2">{{ user.email }}</p>
             <div class="flex flex-wrap gap-2">
               <span
+                v-if="user.country_name || user.country_code"
+                class="px-2 py-1 text-xs font-semibold rounded-full bg-sky-100 text-sky-800"
+              >
+                <i class="fas fa-globe-africa mr-1"></i>
+                {{ user.country_name || user.country_code }}
+              </span>
+              <span
                 v-if="user.credit_score != null"
                 class="px-2 py-1 text-xs font-semibold rounded-full"
                 :class="creditScoreBadgeClass(user.credit_score_grade)"
@@ -931,6 +938,9 @@
       </div>
     </div>
 
+    <!-- Journal d'authentification (IP, appareils, comptes liés) -->
+    <UserAuthJournal v-if="userId" :user-id="userId" />
+
     <!-- Confirmation Modal -->
     <ConfirmationModal :is-open="isModalOpen" :title="modalTitle" :message="modalMessage" @confirm="onModalConfirm"
       @cancel="onModalCancel" />
@@ -1399,6 +1409,7 @@ import { useBlockHistoryStore } from '../stores/blockHistory'
 import ConfirmationModal from '../components/ConfirmationModal.vue'
 import CaisseBalanceHistoryModal from '../components/CaisseBalanceHistoryModal.vue'
 import GrantBonusModal from '../components/GrantBonusModal.vue'
+import UserAuthJournal from '../components/UserAuthJournal.vue'
 
 const route = useRoute()
 const router = useRouter()

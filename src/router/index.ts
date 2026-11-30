@@ -16,6 +16,7 @@ import KYCPendingView from '../views/KYCPendingView.vue'
 import NotificationsView from '../views/NotificationsView.vue'
 import SendNotificationView from '../views/SendNotificationView.vue'
 import SettingsView from '../views/SettingsView.vue'
+import CountriesView from '../views/CountriesView.vue'
 import ContactBoxView from '../views/ContactBoxView.vue'
 import UserCommissionWithdrawalView from '../views/UserCommissionWithdrawalView.vue'
 import UserBonusWithdrawalView from '../views/UserBonusWithdrawalView.vue'
@@ -24,6 +25,9 @@ import UserProfileView from '../views/UserProfileView.vue'
 import TransactionDetailsView from '../views/TransactionDetailsView.vue'
 import ReminderMessagesView from '../views/ReminderMessagesView.vue'
 import ReminderLogsView from '../views/ReminderLogsView.vue'
+import FinancialReportsView from '../views/FinancialReportsView.vue'
+import AnalyticsView from '../views/AnalyticsView.vue'
+import AuthLogsView from '../views/AuthLogsView.vue'
 import CaisseDetailsView from '../views/CaisseDetailsView.vue'
 import PublicationsView from '../views/PublicationsView.vue'
 import Verify2FAView from '../views/Verify2FAView.vue'
@@ -143,6 +147,12 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/countries',
+    name: 'countries',
+    component: CountriesView,
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/contact-box',
     name: 'contact-box',
     component: ContactBoxView,
@@ -182,6 +192,24 @@ const routes = [
     path: '/reminder-logs',
     name: 'reminder-logs',
     component: ReminderLogsView,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/financial-reports',
+    name: 'financial-reports',
+    component: FinancialReportsView,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/analytics',
+    name: 'analytics',
+    component: AnalyticsView,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/auth-logs',
+    name: 'auth-logs',
+    component: AuthLogsView,
     meta: { requiresAuth: true }
   },
   {
@@ -283,8 +311,11 @@ router.beforeEach(async (to, _from, next) => {
       '/publications',
       '/reminder-messages',
       '/reminder-logs',
+      '/financial-reports',
+      '/analytics',
       '/contact-box',
       '/settings',
+      '/countries',
       '/challenges',
       '/points-config',
       '/float-recharges',

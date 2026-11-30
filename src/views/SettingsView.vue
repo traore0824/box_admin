@@ -67,14 +67,9 @@
                 class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" 
               />
             </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Bonus de parrainage</label>
-              <input 
-                v-model.number="settings.referral_bonus_amount" 
-                type="number" 
-                step="0.01"
-                class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" 
-              />
+            <div class="sm:col-span-2 lg:col-span-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              Bonus de parrainage, commissions et minimums financiers sont désormais gérés
+              <router-link to="/countries" class="font-semibold underline">par pays</router-link>.
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Nombre minimum de jours</label>
@@ -152,44 +147,19 @@
           </div>
         </div>
 
-        <!-- Commissions -->
+        <!-- Commissions déplacées vers /countries -->
         <div v-if="isStaff" class="p-3 sm:p-4 md:p-6">
-          <h2 class="text-sm sm:text-base md:text-lg font-medium text-gray-900 mb-2 sm:mb-3 md:mb-4">Commissions (%)</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Commission sur Caisse libre annuler (%)</label>
-              <input 
-                v-model.number="settings.cancellation_commission" 
-                type="number" 
-                step="0.01"
-                min="0"
-                max="100"
-                class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" 
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Commission sur caisse Terminer (%)</label>
-              <input 
-                v-model.number="settings.done_commission" 
-                type="number" 
-                step="0.01"
-                min="0"
-                max="100"
-                class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" 
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Commission sur caisse bloquer annuler (%)</label>
-              <input 
-                v-model.number="settings.cancel_block_commission" 
-                type="number" 
-                step="0.01"
-                min="0"
-                max="100"
-                class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" 
-              />
-            </div>
-          </div>
+          <h2 class="text-sm sm:text-base md:text-lg font-medium text-gray-900 mb-2">Commissions &amp; bonus</h2>
+          <p class="text-sm text-gray-600 mb-3">
+            Les taux de commission, bonus d'inscription et minimums se configurent par pays.
+          </p>
+          <router-link
+            to="/countries"
+            class="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark text-sm"
+          >
+            <i class="fas fa-globe-africa mr-2"></i>
+            Gérer les pays
+          </router-link>
         </div>
 
         <!-- Retraits partiels -->

@@ -44,6 +44,9 @@ interface User {
   is_suspect?: boolean
   suspect_reason?: string | null
   suspect_marked_at?: string | null
+  country_id?: number | null
+  country_code?: string | null
+  country_name?: string | null
 }
 
 export type UserSegmentKey =
