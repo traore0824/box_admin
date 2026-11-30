@@ -13,13 +13,13 @@
       />
     </div>
     <p v-if="hint" class="text-xs text-gray-500 -mt-2 mb-2">{{ hint }}</p>
-    <div v-if="!rows.length" class="text-sm text-gray-400 py-6 text-center">Aucune donnée sur la période</div>
+    <div v-if="!rows.length" class="text-sm text-gray-400 py-6 text-center">Pas encore de données sur cette période</div>
     <div v-else class="overflow-x-auto">
       <table class="min-w-full text-sm">
         <thead>
           <tr class="text-left text-xs text-gray-500 uppercase tracking-wide border-b">
-            <th v-for="c in columns" :key="c.key" class="py-2 pr-3 font-medium whitespace-nowrap" :class="c.numeric ? 'text-right' : ''">
-              {{ c.label }}
+            <th v-for="c in columns" :key="c.key" class="py-2 pr-3 font-medium whitespace-nowrap" :class="c.numeric ? 'text-right' : ''" :title="c.tip">
+              {{ c.label }}<i v-if="c.tip" class="fas fa-info-circle ml-1 text-gray-300"></i>
             </th>
           </tr>
         </thead>
@@ -40,6 +40,7 @@
                   <span>{{ format(row[c.key], c.format) }}</span>
                 </div>
               </template>
+              <template v-else-if="c.kind">{{ humanize(row[c.key], c.kind) }}</template>
               <template v-else>{{ format(row[c.key], c.format) }}</template>
             </td>
           </tr>
@@ -60,6 +61,7 @@
 import { computed, ref } from 'vue'
 import type { Row } from '../../stores/analytics'
 import { formatGA, type GAFormat } from './format'
+import { humanize, type GAKind } from './labels'
 
 export interface Column {
   key: string
@@ -67,6 +69,10 @@ export interface Column {
   numeric?: boolean
   bar?: boolean
   format?: GAFormat
+  /** Traduit la valeur brute Google en libellé clair. */
+  kind?: GAKind
+  /** Explication affichée au survol de l'en-tête. */
+  tip?: string
 }
 
 const props = withDefaults(
@@ -80,7 +86,12 @@ const expanded = ref(false)
 const filteredRows = computed(() => {
   const q = search.value.trim().toLowerCase()
   if (!q) return props.rows
-  return props.rows.filter((r) => Object.values(r).some((v) => String(v).toLowerCase().includes(q)))
+  return props.rows.filter((r) =>
+    props.columns.some((c) => {
+      const v = c.kind ? humanize(r[c.key], c.kind) : String(r[c.key] ?? '')
+      return v.toLowerCase().includes(q) || String(r[c.key] ?? '').toLowerCase().includes(q)
+    })
+  )
 })
 const visibleRows = computed(() => (expanded.value ? filteredRows.value : filteredRows.value.slice(0, props.limit)))
 
