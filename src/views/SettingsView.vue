@@ -305,6 +305,45 @@
           </div>
         </div>
 
+        <!-- Support channels -->
+        <div v-if="isStaff" class="p-3 sm:p-4 md:p-6">
+          <h2 class="text-sm sm:text-base md:text-lg font-medium text-gray-900 mb-2 sm:mb-3 md:mb-4">Support dans l'app</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Assistant BOX (My Customer)</label>
+              <p class="text-xs text-gray-500 mb-2">
+                Désactivé : le bouton d'aide devient l'icône WhatsApp.
+              </p>
+              <div class="mt-1">
+                <label class="inline-flex items-center">
+                  <input
+                    v-model="settings.assistant_enabled"
+                    type="checkbox"
+                    class="form-checkbox h-5 w-5 text-primary rounded"
+                  />
+                  <span class="ml-2 text-sm text-gray-700">Activé</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">WhatsApp</label>
+              <p class="text-xs text-gray-500 mb-2">
+                Désactivé : le bouton ouvre l'assistant. Si les deux sont désactivés, le bouton disparaît.
+              </p>
+              <div class="mt-1">
+                <label class="inline-flex items-center">
+                  <input
+                    v-model="settings.whatsapp_support_enabled"
+                    type="checkbox"
+                    class="form-checkbox h-5 w-5 text-primary rounded"
+                  />
+                  <span class="ml-2 text-sm text-gray-700">Activé</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Other Settings -->
         <div v-if="isStaff" class="p-3 sm:p-4 md:p-6">
           <h2 class="text-sm sm:text-base md:text-lg font-medium text-gray-900 mb-2 sm:mb-3 md:mb-4">Autres paramètres</h2>
