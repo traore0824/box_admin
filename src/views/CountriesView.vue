@@ -99,6 +99,11 @@
               <input v-model="form.phone_prefix" required class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="+229" />
             </div>
             <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Nombre de chiffres du numéro</label>
+              <input v-model.number="form.phone_length" type="number" min="4" max="15" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="10" />
+              <p class="text-xs text-gray-500 mt-1">Sans l'indicatif. Inscription et dépôt n'acceptent pas plus. Vide = pas de limite.</p>
+            </div>
+            <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Devise</label>
               <input v-model="form.currency" required class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
             </div>
@@ -219,6 +224,7 @@ function resetForm(data?: Country | CountryPayload) {
     name: source.name,
     code: source.code,
     phone_prefix: source.phone_prefix,
+    phone_length: source.phone_length ? Number(source.phone_length) : null,
     currency: source.currency,
     is_active: source.is_active,
     done_commission: Number(source.done_commission),
@@ -258,6 +264,7 @@ async function saveCountry() {
   const payload = {
     ...form,
     code: form.code.toUpperCase().trim(),
+    phone_length: form.phone_length ? Number(form.phone_length) : null,
   }
   if (editingId.value) {
     await store.updateCountry(editingId.value, payload)
