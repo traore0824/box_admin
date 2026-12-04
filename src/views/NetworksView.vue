@@ -80,6 +80,9 @@
             <span class="mr-1 shrink-0">UUID:</span>
             <span class="truncate">{{ network.system_account }}</span>
           </div>
+          <div v-if="network.prefixes?.length" class="text-xs text-gray-600 font-mono truncate" :title="network.prefixes.join(', ')">
+            Préfixes : {{ network.prefixes.join(', ') }}
+          </div>
           <div v-if="network.device_id" class="flex items-center text-xs text-gray-600 font-mono truncate">
             <span class="mr-1 shrink-0">Device:</span>
             <span class="truncate">{{ network.device_id }}</span>
@@ -236,6 +239,20 @@
             </div>
 
             <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Préfixes des numéros</label>
+              <textarea
+                v-model="formData.prefixes"
+                rows="2"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary font-mono text-sm"
+                placeholder="0196, 0197, 0161"
+              ></textarea>
+              <p class="mt-1 text-xs text-gray-500">
+                Débuts de numéro (sans l'indicatif) de ce réseau, séparés par des virgules.
+                L'app prévient l'utilisateur si son numéro appartient à un autre réseau.
+              </p>
+            </div>
+
+            <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">Device ID FlashPay</label>
               <input
                 v-model="formData.device_id"
@@ -337,6 +354,7 @@ const formData = reactive({
   system_account: '',
   device_id: '',
   image: '',
+  prefixes: '',
   is_active: true
 })
 
@@ -371,6 +389,7 @@ const openEditModal = (network: any) => {
   formData.system_account = network.system_account || ''
   formData.device_id = network.device_id || ''
   formData.image = network.image
+  formData.prefixes = (network.prefixes || []).join(', ')
   formData.is_active = network.is_active
   showModal.value = true
 }
@@ -393,6 +412,7 @@ const resetForm = () => {
   formData.system_account = ''
   formData.device_id = ''
   formData.image = ''
+  formData.prefixes = ''
   formData.is_active = true
 }
 
@@ -411,10 +431,17 @@ const handleImageUpload = async (event: Event) => {
 
 const handleSubmit = async () => {
   try {
+    const payload = {
+      ...formData,
+      prefixes: formData.prefixes
+        .split(/[\s,;]+/)
+        .map((p) => p.trim())
+        .filter(Boolean),
+    }
     if (editingNetwork.value) {
-      await networksStore.updateNetwork(editingNetwork.value.id, formData)
+      await networksStore.updateNetwork(editingNetwork.value.id, payload)
     } else {
-      await networksStore.createNetwork(formData)
+      await networksStore.createNetwork(payload)
     }
     closeModal()
   } catch (error) {

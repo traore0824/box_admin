@@ -104,6 +104,11 @@
               <p class="text-xs text-gray-500 mt-1">Sans l'indicatif. Inscription et dépôt n'acceptent pas plus. Vide = pas de limite.</p>
             </div>
             <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Organisme des numéros</label>
+              <input v-model="form.regulator_name" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="ARCEP" />
+              <p class="text-xs text-gray-500 mt-1">Cité quand un numéro ne correspond pas au réseau choisi (« d'après l'ARCEP »).</p>
+            </div>
+            <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Devise</label>
               <input v-model="form.currency" required class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
             </div>
@@ -225,6 +230,7 @@ function resetForm(data?: Country | CountryPayload) {
     code: source.code,
     phone_prefix: source.phone_prefix,
     phone_length: source.phone_length ? Number(source.phone_length) : null,
+    regulator_name: source.regulator_name || '',
     currency: source.currency,
     is_active: source.is_active,
     done_commission: Number(source.done_commission),

@@ -9,6 +9,7 @@ export interface Country {
   code: string
   phone_prefix: string
   phone_length: number | null
+  regulator_name: string
   currency: string
   is_active: boolean
   done_commission: number
@@ -36,6 +37,7 @@ function emptyCountry(): CountryPayload {
     code: '',
     phone_prefix: '+229',
     phone_length: null,
+    regulator_name: '',
     currency: 'XOF',
     is_active: true,
     done_commission: 10,

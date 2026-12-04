@@ -17,6 +17,7 @@ interface Network {
   system_account: string | null
   device_id: string
   image: string
+  prefixes: string[]
   is_active: boolean
   created_at: string
   updated_at: string
