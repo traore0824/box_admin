@@ -27,6 +27,7 @@ import ReminderMessagesView from '../views/ReminderMessagesView.vue'
 import ReminderLogsView from '../views/ReminderLogsView.vue'
 import FinancialReportsView from '../views/FinancialReportsView.vue'
 import AnalyticsView from '../views/AnalyticsView.vue'
+import AcquisitionFunnelView from '../views/AcquisitionFunnelView.vue'
 import AuthLogsView from '../views/AuthLogsView.vue'
 import CaisseDetailsView from '../views/CaisseDetailsView.vue'
 import PublicationsView from '../views/PublicationsView.vue'
@@ -207,6 +208,12 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/acquisition',
+    name: 'acquisition',
+    component: AcquisitionFunnelView,
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/auth-logs',
     name: 'auth-logs',
     component: AuthLogsView,
@@ -313,6 +320,7 @@ router.beforeEach(async (to, _from, next) => {
       '/reminder-logs',
       '/financial-reports',
       '/analytics',
+      '/acquisition',
       '/contact-box',
       '/settings',
       '/countries',

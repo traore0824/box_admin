@@ -45,6 +45,12 @@ export const menuItems: MenuItem[] = [
     staffOnly: true
   },
   {
+    path: '/acquisition',
+    name: 'Acquisition & cohortes',
+    icon: 'fas fa-funnel-dollar',
+    staffOnly: true
+  },
+  {
     path: '/auth-logs',
     name: "Journal d'authentification",
     icon: 'fas fa-fingerprint'
