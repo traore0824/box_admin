@@ -45,9 +45,16 @@
     <!-- Filtres -->
     <div class="bg-white rounded-lg shadow-sm p-4">
       <div class="flex flex-wrap gap-4">
+        <input
+          v-model="transactionsSearch"
+          type="search"
+          aria-label="Rechercher une commission"
+          placeholder="Référence, client, téléphone, caisse, montant..."
+          class="flex-1 min-w-[240px] px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+        />
         <select 
           v-model="isWithdrawnFilter"
-          @change="commissionsStore.fetchCommissionTransactions(1, isWithdrawnFilter)"
+          @change="loadTransactions(1)"
           class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
         >
           <option :value="null">Toutes les commissions</option>
@@ -68,6 +75,9 @@
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Référence
+              </th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Client
               </th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Montant Transaction
@@ -93,6 +103,12 @@
             <tr v-for="transaction in commissionsStore.commissionTransactions" :key="transaction.id">
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                 {{ transaction.transaction?.public_reference || 'N/A' }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <p class="text-gray-900">{{ clientName(transaction.transaction) }}</p>
+                <p v-if="transaction.transaction?.phone" class="text-xs text-gray-400">
+                  {{ transaction.transaction.phone }}
+                </p>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 {{ transaction.transaction?.amount ? formatCurrency(parseFloat(transaction.transaction.amount)) : 'N/A' }}
@@ -123,40 +139,34 @@
                 {{ formatDate(transaction.created_at) }}
               </td>
             </tr>
+            <tr v-if="commissionsStore.commissionTransactions.length === 0">
+              <td colspan="8" class="px-6 py-10 text-center text-sm text-gray-500">
+                {{ commissionsStore.isLoadingTransactions ? 'Chargement...' : 'Aucune commission trouvée' }}
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
 
-      <!-- Pagination -->
-      <div class="px-4 py-3 bg-white border-t border-gray-200 flex items-center justify-between">
-        <div class="text-sm text-gray-700">
-          Page {{ commissionsStore.currentPage }} sur {{ Math.ceil(commissionsStore.totalTransactions / 10) }}
-        </div>
-        <div class="flex space-x-2">
-          <button 
-            @click="commissionsStore.fetchCommissionTransactions(commissionsStore.currentPage - 1, isWithdrawnFilter)"
-            :disabled="commissionsStore.currentPage === 1 || commissionsStore.isLoading"
-            class="px-3 py-1 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
-          >
-            <i v-if="commissionsStore.isLoading" class="fas fa-spinner fa-spin"></i>
-            <i v-else class="fas fa-chevron-left"></i>
-          </button>
-          <button 
-            @click="commissionsStore.fetchCommissionTransactions(commissionsStore.currentPage + 1, isWithdrawnFilter)"
-            :disabled="commissionsStore.currentPage * 10 >= commissionsStore.totalTransactions || commissionsStore.isLoading"
-            class="px-3 py-1 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
-          >
-            <i v-if="commissionsStore.isLoading" class="fas fa-spinner fa-spin"></i>
-            <i v-else class="fas fa-chevron-right"></i>
-          </button>
-        </div>
-      </div>
+      <TablePagination
+        :page="commissionsStore.currentPage"
+        :total="commissionsStore.totalTransactions"
+        :loading="commissionsStore.isLoadingTransactions"
+        @change="loadTransactions"
+      />
     </div>
 
     <!-- Historique des Retraits -->
     <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-gray-200">
+      <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h2 class="text-lg font-semibold text-gray-800">Historique des Retraits</h2>
+        <input
+          v-model="withdrawalsSearch"
+          type="search"
+          aria-label="Rechercher un retrait"
+          placeholder="N°, notes, email, montant..."
+          class="w-full sm:w-80 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+        />
       </div>
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
@@ -224,9 +234,20 @@
                 {{ formatDate(withdrawal.created_at) }}
               </td>
             </tr>
+            <tr v-if="commissionsStore.withdrawals.length === 0">
+              <td colspan="6" class="px-6 py-10 text-center text-sm text-gray-500">
+                {{ commissionsStore.isLoadingWithdrawals ? 'Chargement...' : 'Aucun retrait trouvé' }}
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
+      <TablePagination
+        :page="commissionsStore.withdrawalsPage"
+        :total="commissionsStore.totalWithdrawals"
+        :loading="commissionsStore.isLoadingWithdrawals"
+        @change="loadWithdrawals"
+      />
     </div>
 
     <!-- Modal de Retrait -->
@@ -315,6 +336,8 @@
 <script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
+import { watchDebounced } from '@vueuse/core'
+import TablePagination from '../components/common/TablePagination.vue'
 import { useCommissionsStore } from '../stores/commissions'
 import { useDashboardStore } from '../stores/dashboard'
 import { formatCurrency } from '../utils/currency'
@@ -323,17 +346,35 @@ const commissionsStore = useCommissionsStore()
 const dashboardStore = useDashboardStore()
 const { feexpayStats } = storeToRefs(dashboardStore)
 const isWithdrawnFilter = ref<boolean | null>(null)
+const transactionsSearch = ref('')
+const withdrawalsSearch = ref('')
 const showWithdrawModal = ref(false)
 const withdrawAmount = ref<number>(0)
 const withdrawNotes = ref('')
 const withdrawIsFundTransfer = ref(false)
 const withdrawAmountError = ref('')
 
+const loadTransactions = (page: number) =>
+  commissionsStore.fetchCommissionTransactions(page, isWithdrawnFilter.value, transactionsSearch.value)
+
+const loadWithdrawals = (page: number) =>
+  commissionsStore.fetchWithdrawals(page, withdrawalsSearch.value)
+
+watchDebounced(transactionsSearch, () => loadTransactions(1), { debounce: 400 })
+watchDebounced(withdrawalsSearch, () => loadWithdrawals(1), { debounce: 400 })
+
+type CommissionSource = (typeof commissionsStore.commissionTransactions)[number]['transaction']
+
+const clientName = (transaction: CommissionSource): string => {
+  const client = transaction?.created_by
+  return [client?.first_name, client?.last_name].filter(Boolean).join(' ') || client?.email || 'N/A'
+}
+
 onMounted(async () => {
   await Promise.all([
     commissionsStore.fetchCommission(),
-    commissionsStore.fetchCommissionTransactions(1, null),
-    commissionsStore.fetchWithdrawals(),
+    loadTransactions(1),
+    loadWithdrawals(1),
     dashboardStore.fetchFeexpayStats(),
   ])
 })

@@ -21,6 +21,12 @@ interface CommissionTransaction {
     id: number
     public_reference: string
     amount: string
+    phone?: string | null
+    created_by?: {
+      first_name: string | null
+      last_name: string | null
+      email: string | null
+    } | null
   } | null
   commission: string
   commission_rate: string
@@ -63,6 +69,14 @@ export const useCommissionsStore = defineStore('commissions', () => {
   const totalTransactions = ref(0)
   const totalWithdrawals = ref(0)
   const isWithdrawnFilter = ref<boolean | null>(null)
+  const transactionsSearch = ref('')
+  const withdrawalsPage = ref(1)
+  const withdrawalsSearch = ref('')
+  const isLoadingTransactions = ref(false)
+  const isLoadingWithdrawals = ref(false)
+  // Une réponse lente ne doit pas écraser une recherche plus récente
+  let transactionsRequest = 0
+  let withdrawalsRequest = 0
 
   // Récupérer la commission totale
   async function fetchCommission() {
@@ -106,10 +120,17 @@ export const useCommissionsStore = defineStore('commissions', () => {
   }
 
   // Récupérer les transactions de commission
-  async function fetchCommissionTransactions(page = 1, isWithdrawn: boolean | null = null) {
+  async function fetchCommissionTransactions(
+    page = 1,
+    isWithdrawn: boolean | null = isWithdrawnFilter.value,
+    search: string = transactionsSearch.value
+  ) {
+    const requestId = ++transactionsRequest
     try {
-      isLoading.value = true
+      isLoadingTransactions.value = true
       error.value = null
+      isWithdrawnFilter.value = isWithdrawn
+      transactionsSearch.value = search
 
       const params: Record<string, string> = {
         page: page.toString(),
@@ -118,6 +139,9 @@ export const useCommissionsStore = defineStore('commissions', () => {
 
       if (isWithdrawn !== null) {
         params.is_withdrawn = isWithdrawn.toString()
+      }
+      if (search.trim()) {
+        params.q = search.trim()
       }
 
       const response = await fetchWithAuth('/box/commission/transactions', {
@@ -129,16 +153,16 @@ export const useCommissionsStore = defineStore('commissions', () => {
         response,
         'Erreur lors de la récupération des transactions de commission'
       )
+      if (requestId !== transactionsRequest) return
       commissionTransactions.value = data.results
       totalTransactions.value = data.count
       currentPage.value = page
-      isWithdrawnFilter.value = isWithdrawn
     } catch (err) {
+      if (requestId !== transactionsRequest) return
       error.value = err instanceof Error ? err.message : 'Une erreur est survenue'
-      console.error('Error fetching commission transactions:', err)
-      throw err
+      useNotification().addNotification(error.value, 'error')
     } finally {
-      isLoading.value = false
+      if (requestId === transactionsRequest) isLoadingTransactions.value = false
     }
   }
 
@@ -175,7 +199,7 @@ export const useCommissionsStore = defineStore('commissions', () => {
       
       // Rafraîchir les données
       await fetchCommission()
-      await fetchCommissionTransactions(1, isWithdrawnFilter.value)
+      await fetchCommissionTransactions(1)
       await fetchWithdrawals()
 
       return result
@@ -190,18 +214,20 @@ export const useCommissionsStore = defineStore('commissions', () => {
   }
 
   // Récupérer les retraits de commissions
-  async function fetchWithdrawals(page = 1, status?: string) {
+  async function fetchWithdrawals(page = 1, search: string = withdrawalsSearch.value) {
+    const requestId = ++withdrawalsRequest
     try {
-      isLoading.value = true
+      isLoadingWithdrawals.value = true
       error.value = null
+      withdrawalsSearch.value = search
 
       const params: Record<string, string> = {
         page: page.toString(),
         page_size: '10'
       }
 
-      if (status) {
-        params.status = status
+      if (search.trim()) {
+        params.q = search.trim()
       }
 
       const response = await fetchWithAuth('/box/commission/withdrawals', {
@@ -213,14 +239,16 @@ export const useCommissionsStore = defineStore('commissions', () => {
         response,
         'Erreur lors de la récupération des retraits'
       )
+      if (requestId !== withdrawalsRequest) return
       withdrawals.value = data.results
       totalWithdrawals.value = data.count
+      withdrawalsPage.value = page
     } catch (err) {
+      if (requestId !== withdrawalsRequest) return
       error.value = err instanceof Error ? err.message : 'Une erreur est survenue'
-      console.error('Error fetching withdrawals:', err)
-      throw err
+      useNotification().addNotification(error.value, 'error')
     } finally {
-      isLoading.value = false
+      if (requestId === withdrawalsRequest) isLoadingWithdrawals.value = false
     }
   }
 
@@ -270,6 +298,9 @@ export const useCommissionsStore = defineStore('commissions', () => {
     totalTransactions,
     totalWithdrawals,
     isWithdrawnFilter,
+    withdrawalsPage,
+    isLoadingTransactions,
+    isLoadingWithdrawals,
     fetchCommission,
     fetchCommissionTransactions,
     withdrawCommissions,
